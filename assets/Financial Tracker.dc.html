@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=Spline+Sans+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  html, body { margin: 0; padding: 0; background: #EDEAE2; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  input, button { font-family: inherit; }
+  input:focus { outline: none; border-color: #1B7A53; }
+  @keyframes sheetUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+</style>
+</helmet>
+
+<div style="min-height:100vh;background:#EDEAE2;display:flex;justify-content:center;font-family:'Archivo',sans-serif;color:#191814">
+<div style="width:100%;max-width:430px;background:#F7F5F0;min-height:100vh;position:relative;display:flex;flex-direction:column">
+
+  <!-- ===== Header ===== -->
+  <div style="padding:20px 20px 14px;display:flex;flex-direction:column;gap:14px">
+    <div style="display:flex;align-items:center;justify-content:space-between">
+      <div style="font-size:15px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase">Ledger</div>
+      <div style="font-size:12px;color:#8B867A;font-family:'Spline Sans Mono',monospace;white-space:nowrap;flex:none">ZAR · R</div>
+    </div>
+    <div style="display:flex;align-items:center;justify-content:space-between;background:#FFFFFF;border:1px solid #E7E3DA;border-radius:14px;padding:6px">
+      <button onClick="{{ prevMonth }}" style="width:40px;height:36px;border:none;background:transparent;border-radius:10px;font-size:20px;color:{{ prevColor }};cursor:pointer" style-active="background:#F0EDE5">‹</button>
+      <div style="font-size:15px;font-weight:700">{{ monthLabel }}</div>
+      <button onClick="{{ nextMonth }}" style="width:40px;height:36px;border:none;background:transparent;border-radius:10px;font-size:20px;color:{{ nextColor }};cursor:pointer" style-active="background:#F0EDE5">›</button>
+    </div>
+  </div>
+
+  <!-- ===== HOME ===== -->
+  <sc-if value="{{ tabHome }}" hint-placeholder-val="{{ true }}">
+  <div data-screen-label="Overview" style="flex:1;padding:0 20px 130px;display:flex;flex-direction:column;gap:16px">
+
+    <div style="background:#191814;color:#F7F5F0;border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:14px">
+      <div style="font-size:12px;letter-spacing:0.08em;text-transform:uppercase;color:#A9A498">Left this month</div>
+      <div style="font-family:'Spline Sans Mono',monospace;font-size:34px;font-weight:700;color:{{ netColor }}">{{ netStr }}</div>
+      <div style="display:flex;gap:10px">
+        <div style="flex:1;background:rgba(255,255,255,0.07);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:2px">
+          <div style="font-size:11px;color:#A9A498">Income</div>
+          <div style="font-family:'Spline Sans Mono',monospace;font-size:15px;font-weight:600;color:#7FD6AC">{{ incomeStr }}</div>
+        </div>
+        <div style="flex:1;background:rgba(255,255,255,0.07);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:2px">
+          <div style="font-size:11px;color:#A9A498">Spent</div>
+          <div style="font-family:'Spline Sans Mono',monospace;font-size:15px;font-weight:600;color:#F2B8A0">{{ expenseStr }}</div>
+        </div>
+      </div>
+    </div>
+
+    <sc-if value="{{ hasExpenses }}" hint-placeholder-val="{{ true }}">
+    <div style="background:#FFFFFF;border:1px solid #E7E3DA;border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:16px">
+      <div style="font-size:13px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase">Where it went</div>
+
+      <sc-if value="{{ chartIsDonut }}" hint-placeholder-val="{{ true }}">
+      <div style="display:flex;align-items:center;gap:20px">
+        <div style="position:relative;width:140px;height:140px;flex:none">
+          <svg width="140" height="140" viewBox="0 0 140 140">
+            <sc-for list="{{ segs }}" as="s" hint-placeholder-count="4"><path d="{{ s.d }}" fill="{{ s.color }}"></path></sc-for>
+          </svg>
+          <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px">
+            <div style="font-size:10px;color:#8B867A;letter-spacing:0.05em">TOTAL</div>
+            <div style="font-family:'Spline Sans Mono',monospace;font-size:13px;font-weight:700">{{ expenseShort }}</div>
+          </div>
+        </div>
+        <div style="flex:1;display:flex;flex-direction:column;gap:8px;min-width:0">
+          <sc-for list="{{ legend }}" as="l" hint-placeholder-count="4">
+            <div style="display:flex;align-items:center;gap:8px">
+              <div style="width:9px;height:9px;border-radius:50%;background:{{ l.color }};flex:none"></div>
+              <div style="font-size:12.5px;font-weight:500;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ l.name }}</div>
+              <div style="font-family:'Spline Sans Mono',monospace;font-size:12px;color:#6E6A60">{{ l.pct }}%</div>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+      </sc-if>
+
+      <sc-if value="{{ chartIsBars }}" hint-placeholder-val="{{ false }}">
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <sc-for list="{{ legend }}" as="l" hint-placeholder-count="4">
+          <div style="display:flex;flex-direction:column;gap:5px">
+            <div style="display:flex;align-items:center;gap:8px">
+              <div style="width:9px;height:9px;border-radius:50%;background:{{ l.color }};flex:none"></div>
+              <div style="font-size:13px;font-weight:500;flex:1">{{ l.name }}</div>
+              <div style="font-family:'Spline Sans Mono',monospace;font-size:12px;color:#6E6A60">{{ l.amtStr }}</div>
+            </div>
+            <div style="height:7px;background:#F0EDE5;border-radius:4px;overflow:hidden">
+              <div style="height:100%;border-radius:4px;background:{{ l.color }};width:{{ l.barW }}"></div>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+      </sc-if>
+    </div>
+    </sc-if>
+
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <div style="font-size:13px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;padding:4px 2px 0">Transactions</div>
+
+      <sc-if value="{{ hasTx }}" hint-placeholder-val="{{ true }}">
+      <sc-for list="{{ txGroups }}" as="g" hint-placeholder-count="2">
+        <div style="display:flex;flex-direction:column;gap:0">
+          <div style="font-size:12px;color:#8B867A;font-weight:600;padding:8px 2px 6px">{{ g.label }}</div>
+          <div style="background:#FFFFFF;border:1px solid #E7E3DA;border-radius:16px;overflow:hidden;display:flex;flex-direction:column">
+            <sc-for list="{{ g.items }}" as="t" hint-placeholder-count="3">
+              <div style="display:flex;flex-direction:column;border-bottom:1px solid #F0EDE5">
+                <div onClick="{{ t.onSelect }}" style="display:flex;align-items:center;gap:12px;padding:13px 16px;cursor:pointer" style-active="background:#FBFAF7">
+                  <div style="width:34px;height:34px;border-radius:11px;background:{{ t.dotBg }};display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:{{ t.dotFg }};flex:none">{{ t.initial }}</div>
+                  <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:1px">
+                    <div style="font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ t.note }}</div>
+                    <div style="font-size:11.5px;color:#8B867A">{{ t.sub }}</div>
+                  </div>
+                  <div style="font-family:'Spline Sans Mono',monospace;font-size:14px;font-weight:600;color:{{ t.amtColor }};flex:none">{{ t.amtStr }}</div>
+                </div>
+                <sc-if value="{{ t.selected }}" hint-placeholder-val="{{ false }}">
+                  <div style="display:flex;gap:8px;padding:0 16px 12px;justify-content:flex-end">
+                    <sc-if value="{{ t.isRecurring }}" hint-placeholder-val="{{ false }}">
+                      <button onClick="{{ t.onStop }}" style="border:1px solid #E7E3DA;background:#FFFFFF;border-radius:9px;padding:7px 12px;font-size:12px;font-weight:600;color:#6E6A60;cursor:pointer">Stop repeating</button>
+                    </sc-if>
+                    <button onClick="{{ t.onDelete }}" style="border:none;background:#F6E3DE;border-radius:9px;padding:7px 12px;font-size:12px;font-weight:600;color:#A33B28;cursor:pointer">Delete</button>
+                  </div>
+                </sc-if>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </sc-for>
+      </sc-if>
+
+      <sc-if value="{{ noTx }}" hint-placeholder-val="{{ false }}">
+        <div style="background:#FFFFFF;border:1px dashed #D8D3C6;border-radius:16px;padding:28px 20px;text-align:center;color:#8B867A;font-size:13.5px">Nothing recorded this month yet.<br>Tap + to add income or spending.</div>
+      </sc-if>
+    </div>
+  </div>
+  </sc-if>
+
+  <!-- ===== BUDGETS ===== -->
+  <sc-if value="{{ tabBudget }}" hint-placeholder-val="{{ false }}">
+  <div data-screen-label="Budgets" style="flex:1;padding:0 20px 130px;display:flex;flex-direction:column;gap:12px">
+    <div style="font-size:13px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;padding:4px 2px">Category budgets</div>
+    <sc-for list="{{ budgetRows }}" as="b" hint-placeholder-count="6">
+      <div style="background:#FFFFFF;border:1px solid #E7E3DA;border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:10px">
+        <div style="display:flex;align-items:center;gap:9px">
+          <div style="width:9px;height:9px;border-radius:50%;background:{{ b.color }};flex:none"></div>
+          <div style="font-size:14px;font-weight:600;flex:1">{{ b.name }}</div>
+          <button onClick="{{ b.onEdit }}" style="border:none;background:#F0EDE5;border-radius:8px;padding:5px 10px;font-size:11.5px;font-weight:600;color:#6E6A60;cursor:pointer">{{ b.editLabel }}</button>
+        </div>
+        <sc-if value="{{ b.editing }}" hint-placeholder-val="{{ false }}">
+          <div style="display:flex;flex-direction:column;gap:12px;border-top:1px solid #F0EDE5;padding-top:12px">
+            <div style="display:flex;flex-direction:column;gap:6px">
+              <label style="font-size:11.5px;font-weight:600;color:#6E6A60">Name</label>
+              <input value="{{ ecName }}" onChange="{{ onEcName }}" placeholder="Category name" style="border:1px solid #D8D3C6;border-radius:10px;padding:9px 12px;font-size:16px;background:#FBFAF7">
+            </div>
+            <div style="display:flex;flex-direction:column;gap:6px">
+              <label style="font-size:11.5px;font-weight:600;color:#6E6A60">Monthly budget</label>
+              <input value="{{ budgetDraft }}" onChange="{{ onBudgetDraft }}" type="number" inputMode="decimal" placeholder="e.g. 3000 (blank = none)" style="border:1px solid #D8D3C6;border-radius:10px;padding:9px 12px;font-size:16px;background:#FBFAF7">
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <sc-for list="{{ ecPalette }}" as="p" hint-placeholder-count="8">
+                <button onClick="{{ p.onPick }}" style="width:28px;height:28px;border-radius:50%;background:{{ p.color }};border:2px solid {{ p.ring }};cursor:pointer"></button>
+              </sc-for>
+            </div>
+            <button onClick="{{ toggleEcInvest }}" style="border:none;background:transparent;padding:0;display:flex;align-items:center;gap:10px;cursor:pointer;text-align:left">
+              <div style="width:40px;height:24px;border-radius:12px;background:{{ ecInvBg }};position:relative;transition:background 0.15s;flex:none">
+                <div style="position:absolute;top:3px;left:{{ ecInvKnob }};width:18px;height:18px;border-radius:50%;background:#FFFFFF;transition:left 0.15s;box-shadow:0 1px 3px rgba(0,0,0,0.2)"></div>
+              </div>
+              <div style="font-size:13px;font-weight:600;color:#403C33">Counts as investment</div>
+            </button>
+            <div style="display:flex;gap:8px">
+              <button onClick="{{ deleteCategory }}" style="border:none;background:#F6E3DE;border-radius:10px;padding:10px 14px;font-size:13px;font-weight:600;color:#A33B28;cursor:pointer">Delete</button>
+              <button onClick="{{ saveCategory }}" style="flex:1;border:none;background:#191814;color:#F7F5F0;border-radius:10px;padding:10px 0;font-size:13px;font-weight:600;cursor:pointer">Save</button>
+            </div>
+            <sc-if value="{{ ecNote }}" hint-placeholder-val="{{ false }}">
+              <div style="font-size:11.5px;color:#8B867A">{{ ecNote }}</div>
+            </sc-if>
+          </div>
+        </sc-if>
+        <sc-if value="{{ b.hasBudget }}" hint-placeholder-val="{{ true }}">
+          <div style="display:flex;flex-direction:column;gap:6px">
+            <div style="height:8px;background:#F0EDE5;border-radius:4px;overflow:hidden">
+              <div style="height:100%;border-radius:4px;background:{{ b.fillColor }};width:{{ b.fillW }}"></div>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:11.5px;font-family:'Spline Sans Mono',monospace">
+              <span style="color:{{ b.spentColor }}">{{ b.spentStr }} spent</span>
+              <span style="color:#8B867A">of {{ b.budgetStr }}</span>
+            </div>
+          </div>
+        </sc-if>
+        <sc-if value="{{ b.noBudget }}" hint-placeholder-val="{{ false }}">
+          <div style="font-size:12px;color:#8B867A;font-family:'Spline Sans Mono',monospace">{{ b.spentStr }} spent · no budget set</div>
+        </sc-if>
+      </div>
+    </sc-for>
+  </div>
+  </sc-if>
+
+  <!-- ===== INVEST ===== -->
+  <sc-if value="{{ tabInvest }}" hint-placeholder-val="{{ false }}">
+  <div data-screen-label="Investments" style="flex:1;padding:0 20px 130px;display:flex;flex-direction:column;gap:16px">
+
+    <div style="background:#1B7A53;color:#F2FBF6;border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:14px">
+      <div style="font-size:12px;letter-spacing:0.08em;text-transform:uppercase;color:#A8DCC4">Net worth contribution</div>
+      <div style="display:flex;flex-direction:column;gap:2px">
+        <div style="font-family:'Spline Sans Mono',monospace;font-size:32px;font-weight:700">{{ investMonthStr }}</div>
+        <div style="font-size:12px;color:#A8DCC4">invested in {{ monthLabel }}</div>
+      </div>
+      <div style="display:flex;gap:10px">
+        <div style="flex:1;background:rgba(255,255,255,0.12);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:2px">
+          <div style="font-size:11px;color:#A8DCC4">All time</div>
+          <div style="font-family:'Spline Sans Mono',monospace;font-size:15px;font-weight:600">{{ investAllStr }}</div>
+        </div>
+        <div style="flex:1;background:rgba(255,255,255,0.12);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:2px">
+          <div style="font-size:11px;color:#A8DCC4">Kept this month</div>
+          <div style="font-family:'Spline Sans Mono',monospace;font-size:15px;font-weight:600">{{ keptStr }}</div>
+        </div>
+      </div>
+      <div style="font-size:11.5px;color:#A8DCC4;line-height:1.5">“Kept” counts investments as money you still own — income minus true spending.</div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <div style="font-size:13px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;padding:4px 2px 0">This month's investments</div>
+      <sc-if value="{{ hasInvestTx }}" hint-placeholder-val="{{ true }}">
+      <div style="background:#FFFFFF;border:1px solid #E7E3DA;border-radius:16px;overflow:hidden;display:flex;flex-direction:column">
+        <sc-for list="{{ investItems }}" as="t" hint-placeholder-count="2">
+          <div style="display:flex;align-items:center;gap:12px;padding:13px 16px;border-bottom:1px solid #F0EDE5">
+            <div style="width:34px;height:34px;border-radius:11px;background:{{ t.dotBg }};display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:{{ t.dotFg }};flex:none">{{ t.initial }}</div>
+            <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:1px">
+              <div style="font-size:14px;font-weight:600">{{ t.note }}</div>
+              <div style="font-size:11.5px;color:#8B867A">{{ t.sub }}</div>
+            </div>
+            <div style="font-family:'Spline Sans Mono',monospace;font-size:14px;font-weight:600;flex:none">{{ t.amtStr }}</div>
+          </div>
+        </sc-for>
+      </div>
+      </sc-if>
+      <sc-if value="{{ noInvestTx }}" hint-placeholder-val="{{ false }}">
+        <div style="background:#FFFFFF;border:1px dashed #D8D3C6;border-radius:16px;padding:28px 20px;text-align:center;color:#8B867A;font-size:13.5px">No investments this month.<br>Add an expense in an investment category.</div>
+      </sc-if>
+    </div>
+  </div>
+  </sc-if>
+
+  <!-- ===== Tab bar ===== -->
+  <div style="position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;background:rgba(247,245,240,0.92);backdrop-filter:blur(12px);border-top:1px solid #E7E3DA;display:flex;padding:10px 12px 22px;z-index:40">
+    <button onClick="{{ goHome }}" style="flex:1;border:none;background:transparent;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;padding:4px 0">
+      <div style="width:5px;height:5px;border-radius:50%;background:{{ homeDot }}"></div>
+      <div style="font-size:12px;font-weight:700;color:{{ homeColor }}">Overview</div>
+    </button>
+    <button onClick="{{ goBudget }}" style="flex:1;border:none;background:transparent;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;padding:4px 0">
+      <div style="width:5px;height:5px;border-radius:50%;background:{{ budgetDot }}"></div>
+      <div style="font-size:12px;font-weight:700;color:{{ budgetColor }}">Budgets</div>
+    </button>
+    <button onClick="{{ goInvest }}" style="flex:1;border:none;background:transparent;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;padding:4px 0">
+      <div style="width:5px;height:5px;border-radius:50%;background:{{ investDot }}"></div>
+      <div style="font-size:12px;font-weight:700;color:{{ investColor }}">Invest</div>
+    </button>
+  </div>
+
+  <!-- FAB -->
+  <button onClick="{{ openAdd }}" style="position:fixed;bottom:86px;right:max(20px, calc(50% - 195px));width:56px;height:56px;border-radius:50%;border:none;background:{{ accent }};color:#FFFFFF;font-size:28px;font-weight:400;line-height:1;cursor:pointer;box-shadow:0 6px 18px rgba(25,24,20,0.28);z-index:41;display:flex;align-items:center;justify-content:center">+</button>
+
+  <!-- ===== Add sheet ===== -->
+  <sc-if value="{{ addOpen }}" hint-placeholder-val="{{ false }}">
+  <div onClick="{{ closeAdd }}" style="position:fixed;inset:0;background:rgba(25,24,20,0.45);z-index:50;display:flex;justify-content:center;align-items:flex-end;animation:fadeIn 0.2s ease">
+    <div onClick="{{ stopProp }}" data-screen-label="Add entry" style="width:100%;max-width:430px;background:#F7F5F0;border-radius:22px 22px 0 0;padding:18px 20px 30px;display:flex;flex-direction:column;gap:16px;animation:sheetUp 0.25s ease;max-height:88vh;overflow-y:auto">
+
+      <div style="width:38px;height:4px;border-radius:2px;background:#D8D3C6;align-self:center"></div>
+
+      <div style="display:flex;background:#ECE8DF;border-radius:12px;padding:4px;gap:4px">
+        <button onClick="{{ setExpense }}" style="flex:1;border:none;border-radius:9px;padding:9px 0;font-size:13.5px;font-weight:700;cursor:pointer;background:{{ expSegBg }};color:{{ expSegFg }}">Expense</button>
+        <button onClick="{{ setIncome }}" style="flex:1;border:none;border-radius:9px;padding:9px 0;font-size:13.5px;font-weight:700;cursor:pointer;background:{{ incSegBg }};color:{{ incSegFg }}">Income</button>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <label style="font-size:12px;font-weight:600;color:#6E6A60">Amount</label>
+        <div style="display:flex;align-items:center;gap:10px;background:#FFFFFF;border:1px solid #D8D3C6;border-radius:14px;padding:12px 16px">
+          <span style="font-family:'Spline Sans Mono',monospace;font-size:22px;font-weight:600;color:#8B867A">R</span>
+          <input value="{{ fAmount }}" onChange="{{ onAmount }}" type="number" inputMode="decimal" placeholder="0.00" style="flex:1;border:none;background:transparent;font-family:'Spline Sans Mono',monospace;font-size:24px;font-weight:600;width:100%;min-width:0">
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <label style="font-size:12px;font-weight:600;color:#6E6A60">Description</label>
+        <input value="{{ fNote }}" onChange="{{ onNote }}" placeholder="{{ notePlaceholder }}" style="border:1px solid #D8D3C6;border-radius:12px;padding:11px 14px;font-size:16px;background:#FFFFFF">
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <label style="font-size:12px;font-weight:600;color:#6E6A60">Date</label>
+        <input value="{{ fDate }}" onChange="{{ onDate }}" type="date" style="border:1px solid #D8D3C6;border-radius:12px;padding:11px 14px;font-size:16px;background:#FFFFFF;width:100%">
+      </div>
+
+      <sc-if value="{{ fIsExpense }}" hint-placeholder-val="{{ true }}">
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <label style="font-size:12px;font-weight:600;color:#6E6A60">Category</label>
+        <div style="display:flex;flex-wrap:wrap;gap:8px">
+          <sc-for list="{{ catChips }}" as="c" hint-placeholder-count="8">
+            <button onClick="{{ c.onPick }}" style="border:1px solid {{ c.border }};background:{{ c.bg }};color:{{ c.fg }};border-radius:20px;padding:8px 13px;font-size:12.5px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:6px">
+              <span style="width:8px;height:8px;border-radius:50%;background:{{ c.dot }};display:inline-block"></span>{{ c.name }}
+            </button>
+          </sc-for>
+          <button onClick="{{ toggleNewCat }}" style="border:1px dashed #B8B2A3;background:transparent;color:#6E6A60;border-radius:20px;padding:8px 13px;font-size:12.5px;font-weight:600;cursor:pointer">+ New</button>
+        </div>
+
+        <sc-if value="{{ newCatOpen }}" hint-placeholder-val="{{ false }}">
+        <div style="background:#FFFFFF;border:1px solid #E7E3DA;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:12px">
+          <input value="{{ ncName }}" onChange="{{ onNcName }}" placeholder="Category name" style="border:1px solid #D8D3C6;border-radius:10px;padding:10px 12px;font-size:16px;background:#FBFAF7">
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <sc-for list="{{ paletteChips }}" as="p" hint-placeholder-count="8">
+              <button onClick="{{ p.onPick }}" style="width:28px;height:28px;border-radius:50%;background:{{ p.color }};border:2px solid {{ p.ring }};cursor:pointer"></button>
+            </sc-for>
+          </div>
+          <button onClick="{{ toggleNcInvest }}" style="border:none;background:transparent;padding:0;display:flex;align-items:center;gap:10px;cursor:pointer;text-align:left">
+            <div style="width:40px;height:24px;border-radius:12px;background:{{ ncInvBg }};position:relative;transition:background 0.15s;flex:none">
+              <div style="position:absolute;top:3px;left:{{ ncInvKnob }};width:18px;height:18px;border-radius:50%;background:#FFFFFF;transition:left 0.15s;box-shadow:0 1px 3px rgba(0,0,0,0.2)"></div>
+            </div>
+            <div style="font-size:13px;font-weight:600;color:#403C33">Counts as investment</div>
+          </button>
+          <button onClick="{{ addCategory }}" style="border:none;background:#191814;color:#F7F5F0;border-radius:10px;padding:10px 0;font-size:13.5px;font-weight:700;cursor:pointer">Add category</button>
+        </div>
+        </sc-if>
+      </div>
+      </sc-if>
+
+      <button onClick="{{ toggleRecurring }}" style="border:1px solid #E7E3DA;background:#FFFFFF;border-radius:14px;padding:13px 16px;display:flex;align-items:center;gap:12px;cursor:pointer;text-align:left">
+        <div style="width:44px;height:26px;border-radius:13px;background:{{ recBg }};position:relative;transition:background 0.15s;flex:none">
+          <div style="position:absolute;top:3px;left:{{ recKnob }};width:20px;height:20px;border-radius:50%;background:#FFFFFF;transition:left 0.15s;box-shadow:0 1px 3px rgba(0,0,0,0.2)"></div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:1px">
+          <div style="font-size:14px;font-weight:600">Repeat monthly</div>
+          <div style="font-size:11.5px;color:#8B867A">Added automatically to future months</div>
+        </div>
+      </button>
+
+      <sc-if value="{{ formError }}" hint-placeholder-val="{{ false }}">
+        <div style="font-size:12.5px;color:#A33B28;font-weight:600">{{ formError }}</div>
+      </sc-if>
+
+      <button onClick="{{ submit }}" style="border:none;background:{{ accent }};color:#FFFFFF;border-radius:14px;padding:15px 0;font-size:15px;font-weight:700;cursor:pointer;letter-spacing:0.02em">{{ saveLabel }}</button>
+    </div>
+  </div>
+  </sc-if>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:390,&quot;height&quot;:844},&quot;accent&quot;:{&quot;editor&quot;:&quot;color&quot;,&quot;default&quot;:&quot;#1B7A53&quot;,&quot;options&quot;:[&quot;#1B7A53&quot;,&quot;#2E5EAA&quot;,&quot;#8A4FBE&quot;,&quot;#B4552D&quot;],&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Theme&quot;},&quot;chartStyle&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;default&quot;:&quot;donut&quot;,&quot;options&quot;:[&quot;donut&quot;,&quot;bars&quot;],&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Theme&quot;},&quot;hideCents&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Format&quot;}}">
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.STORE = 'fintrack-v1';
+    this.PALETTE = ['#B4552D', '#5B8C51', '#3E6FA8', '#C99339', '#8A5FA8', '#3E8F8A', '#1B7A53', '#8B867A', '#A84E6B', '#5E6DB0'];
+    const persisted = this.load();
+    this.state = Object.assign({
+      tab: 'home',
+      month: this.nowKey(),
+      addOpen: false,
+      selectedTx: null,
+      editingBudget: null,
+      budgetDraft: '',
+      newCatOpen: false,
+      ncName: '', ncColor: this.PALETTE[0], ncInvest: false,
+      formError: '',
+      fType: 'expense', fAmount: '', fNote: '', fDate: this.todayISO(), fCat: null, fRecurring: false
+    }, persisted);
+  }
+
+  nowKey() { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); }
+  todayISO() { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  uid() { return Math.random().toString(36).slice(2, 10); }
+
+  load() {
+    try {
+      const raw = localStorage.getItem(this.STORE);
+      if (raw) {
+        const d = JSON.parse(raw);
+        if (d && d.cats && d.tx) return d;
+      }
+    } catch (e) {}
+    return this.seed();
+  }
+
+  save() {
+    const { cats, tx, recurring, budgets, seeded, firstMonth } = this.state;
+    try { localStorage.setItem(this.STORE, JSON.stringify({ cats, tx, recurring, budgets, seeded, firstMonth })); } catch (e) {}
+  }
+
+  seed() {
+    const m = this.nowKey();
+    const cats = [
+      { id: 'rent', name: 'Rent', color: '#B4552D', invest: false },
+      { id: 'groc', name: 'Groceries', color: '#5B8C51', invest: false },
+      { id: 'trans', name: 'Transport', color: '#3E6FA8', invest: false },
+      { id: 'dine', name: 'Dining', color: '#C99339', invest: false },
+      { id: 'ent', name: 'Entertainment', color: '#8A5FA8', invest: false },
+      { id: 'util', name: 'Utilities', color: '#3E8F8A', invest: false },
+      { id: 'inv', name: 'Investments', color: '#1B7A53', invest: true },
+      { id: 'other', name: 'Other', color: '#8B867A', invest: false }
+    ];
+    const recurring = [
+      { id: 'r1', type: 'income', amount: 28500, note: 'Salary', catId: null, day: 1, start: m },
+      { id: 'r2', type: 'expense', amount: 9500, note: 'Rent', catId: 'rent', day: 1, start: m },
+      { id: 'r3', type: 'expense', amount: 2000, note: 'ETF debit order', catId: 'inv', day: 1, start: m },
+      { id: 'r4', type: 'expense', amount: 199, note: 'Streaming', catId: 'ent', day: 1, start: m }
+    ];
+    const tx = recurring.map(r => ({ id: this.uid(), type: r.type, amount: r.amount, note: r.note, catId: r.catId, date: m + '-01', recurringId: r.id }));
+    const d2 = m + '-02', d3 = m + '-03';
+    tx.push({ id: this.uid(), type: 'expense', amount: 1240.5, note: 'Weekly groceries', catId: 'groc', date: d2 });
+    tx.push({ id: this.uid(), type: 'expense', amount: 850, note: 'Electricity', catId: 'util', date: d2 });
+    tx.push({ id: this.uid(), type: 'expense', amount: 450, note: 'Petrol', catId: 'trans', date: d3 });
+    tx.push({ id: this.uid(), type: 'expense', amount: 380, note: 'Lunch out', catId: 'dine', date: d3 });
+    const budgets = { groc: 5000, dine: 2000, ent: 1200, trans: 2500 };
+    return { cats, tx, recurring, budgets, seeded: [m], firstMonth: m };
+  }
+
+  // ---- helpers ----
+  fmt(n, forceCents) {
+    const hideCents = (this.props.hideCents ?? false) && !forceCents;
+    const neg = n < 0; n = Math.abs(n);
+    const s = hideCents ? String(Math.round(n)) : n.toFixed(2);
+    const parts = s.split('.');
+    const int = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, '\u2009');
+    return (neg ? '\u2212' : '') + 'R\u2009' + int + (parts[1] ? '.' + parts[1] : '');
+  }
+  fmtShort(n) {
+    if (n >= 100000) return 'R\u2009' + (n / 1000).toFixed(0) + 'k';
+    return this.fmt(n);
+  }
+  monthLabel(key) {
+    const [y, m] = key.split('-').map(Number);
+    return new Date(y, m - 1, 1).toLocaleDateString('en-ZA', { month: 'long', year: 'numeric' });
+  }
+  shiftMonth(key, delta) {
+    const [y, m] = key.split('-').map(Number);
+    const d = new Date(y, m - 1 + delta, 1);
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+  }
+  daysIn(key) {
+    const [y, m] = key.split('-').map(Number);
+    return new Date(y, m, 0).getDate();
+  }
+  ensureMonth(key) {
+    const { seeded, firstMonth, recurring } = this.state;
+    if (seeded.includes(key) || key < firstMonth || key > this.nowKey()) return;
+    const add = [];
+    recurring.forEach(r => {
+      if (r.start <= key) {
+        const day = Math.min(r.day, this.daysIn(key));
+        add.push({ id: this.uid(), type: r.type, amount: r.amount, note: r.note, catId: r.catId, date: key + '-' + String(day).padStart(2, '0'), recurringId: r.id });
+      }
+    });
+    this.setState({ tx: this.state.tx.concat(add), seeded: seeded.concat([key]) }, () => this.save());
+  }
+  arc(cx, cy, rO, rI, a0, a1) {
+    if (a1 - a0 >= Math.PI * 2 - 0.001) a1 = a0 + Math.PI * 2 - 0.001;
+    const p = (r, a) => (cx + r * Math.cos(a)).toFixed(2) + ' ' + (cy + r * Math.sin(a)).toFixed(2);
+    const large = a1 - a0 > Math.PI ? 1 : 0;
+    return 'M ' + p(rO, a0) + ' A ' + rO + ' ' + rO + ' 0 ' + large + ' 1 ' + p(rO, a1) +
+      ' L ' + p(rI, a1) + ' A ' + rI + ' ' + rI + ' 0 ' + large + ' 0 ' + p(rI, a0) + ' Z';
+  }
+  dateLabel(iso) {
+    const today = this.todayISO();
+    if (iso === today) return 'Today';
+    const [y, m, d] = iso.split('-').map(Number);
+    const yest = new Date(); yest.setDate(yest.getDate() - 1);
+    const yIso = yest.getFullYear() + '-' + String(yest.getMonth() + 1).padStart(2, '0') + '-' + String(yest.getDate()).padStart(2, '0');
+    if (iso === yIso) return 'Yesterday';
+    return new Date(y, m - 1, d).toLocaleDateString('en-ZA', { weekday: 'short', day: 'numeric', month: 'long' });
+  }
+
+  renderVals() {
+    const S = this.state;
+    const accent = this.props.accent ?? '#1B7A53';
+    const chartStyle = this.props.chartStyle ?? 'donut';
+    const ink = '#191814', sub = '#8B867A';
+    const catMap = {}; S.cats.forEach(c => { catMap[c.id] = c; });
+
+    const monthTx = S.tx.filter(t => t.date.slice(0, 7) === S.month);
+    const income = monthTx.filter(t => t.type === 'income').reduce((a, t) => a + t.amount, 0);
+    const expense = monthTx.filter(t => t.type === 'expense').reduce((a, t) => a + t.amount, 0);
+    const net = income - expense;
+    const isInvest = t => t.type === 'expense' && t.catId && catMap[t.catId] && catMap[t.catId].invest;
+    const investMonth = monthTx.filter(isInvest).reduce((a, t) => a + t.amount, 0);
+    const investAll = S.tx.filter(isInvest).reduce((a, t) => a + t.amount, 0);
+
+    // chart data
+    const byCat = {};
+    monthTx.filter(t => t.type === 'expense').forEach(t => {
+      const id = t.catId || 'other';
+      byCat[id] = (byCat[id] || 0) + t.amount;
+    });
+    const entries = Object.entries(byCat).sort((a, b) => b[1] - a[1]);
+    const maxAmt = entries.length ? entries[0][1] : 1;
+    const segs = [];
+    const legend = entries.map(([id, amt]) => {
+      const c = catMap[id] || { name: 'Other', color: '#8B867A' };
+      return { name: c.name, color: c.color, amt, amtStr: this.fmt(amt), pct: Math.round(amt / expense * 100), barW: Math.max(2, amt / maxAmt * 100).toFixed(1) + '%' };
+    });
+    let angle = -Math.PI / 2;
+    const gap = entries.length > 1 ? 0.03 : 0;
+    entries.forEach(([id, amt]) => {
+      const c = catMap[id] || { color: '#8B867A' };
+      const sweep = amt / expense * Math.PI * 2;
+      segs.push({ d: this.arc(70, 70, 68, 44, angle + gap / 2, angle + sweep - gap / 2), color: c.color });
+      angle += sweep;
+    });
+
+    // transactions grouped
+    const sorted = monthTx.slice().sort((a, b) => b.date.localeCompare(a.date) || (b.id > a.id ? 1 : -1));
+    const groups = [];
+    sorted.forEach(t => {
+      let g = groups.find(g => g.date === t.date);
+      if (!g) { g = { date: t.date, label: this.dateLabel(t.date), items: [] }; groups.push(g); }
+      const c = t.catId ? catMap[t.catId] : null;
+      const inc = t.type === 'income';
+      g.items.push({
+        note: t.note || (inc ? 'Income' : 'Expense'),
+        initial: (c ? c.name : (inc ? 'In' : '?')).slice(0, 1).toUpperCase(),
+        dotBg: (c ? c.color : accent) + '22',
+        dotFg: c ? c.color : accent,
+        sub: inc ? (t.recurringId ? 'Income · repeats' : 'Income') : ((c ? c.name : 'Uncategorised') + (t.recurringId ? ' · repeats' : '')),
+        amtStr: (inc ? '+' : '\u2212') + this.fmt(t.amount).replace('\u2212', ''),
+        amtColor: inc ? '#1B7A53' : ink,
+        selected: S.selectedTx === t.id,
+        isRecurring: !!t.recurringId,
+        onSelect: () => this.setState({ selectedTx: S.selectedTx === t.id ? null : t.id }),
+        onDelete: () => this.setState({ tx: this.state.tx.filter(x => x.id !== t.id), selectedTx: null }, () => this.save()),
+        onStop: () => this.setState({ recurring: this.state.recurring.filter(r => r.id !== t.recurringId), selectedTx: null }, () => this.save())
+      });
+    });
+
+    // budgets
+    const budgetRows = S.cats.map(c => {
+      const spent = byCat[c.id] || 0;
+      const budget = S.budgets[c.id];
+      const has = budget > 0;
+      const pct = has ? spent / budget * 100 : 0;
+      const over = pct > 100;
+      return {
+        name: c.name, color: c.color,
+        hasBudget: has && S.editingBudget !== c.id, noBudget: !has && S.editingBudget !== c.id,
+        editing: S.editingBudget === c.id,
+        editLabel: has ? 'Edit' : 'Set budget',
+        spentStr: this.fmt(spent), budgetStr: this.fmt(budget || 0),
+        spentColor: over ? '#A33B28' : '#403C33',
+        fillW: Math.min(100, pct).toFixed(1) + '%',
+        fillColor: over ? '#C4553F' : (pct > 85 ? '#C99339' : accent),
+        onEdit: () => this.setState({
+          editingBudget: S.editingBudget === c.id ? null : c.id,
+          budgetDraft: budget ? String(budget) : '',
+          ecName: c.name, ecColor: c.color, ecInvest: !!c.invest, ecNote: '', deleteArmed: false
+        })
+      };
+    });
+
+    // add form
+    const isExp = S.fType === 'expense';
+    const fCat = S.fCat || (isExp ? (S.cats.find(c => !c.invest) || S.cats[0]).id : null);
+    const catChips = S.cats.map(c => ({
+      name: c.name, dot: c.color,
+      bg: fCat === c.id ? ink : '#FFFFFF',
+      fg: fCat === c.id ? '#F7F5F0' : '#403C33',
+      border: fCat === c.id ? ink : '#D8D3C6',
+      onPick: () => this.setState({ fCat: c.id })
+    }));
+    const paletteChips = this.PALETTE.map(p => ({
+      color: p, ring: S.ncColor === p ? ink : 'transparent',
+      onPick: () => this.setState({ ncColor: p })
+    }));
+
+    const invTx = monthTx.filter(isInvest).sort((a, b) => b.date.localeCompare(a.date));
+    const investList = invTx.map(t => {
+      const c = catMap[t.catId];
+      return {
+        note: t.note, initial: c.name.slice(0, 1).toUpperCase(),
+        dotBg: c.color + '22', dotFg: c.color,
+        sub: c.name + ' · ' + this.dateLabel(t.date),
+        amtStr: this.fmt(t.amount)
+      };
+    });
+
+    const nowKey = this.nowKey();
+    const canPrev = S.month > S.firstMonth;
+    const canNext = S.month < nowKey;
+    const goMonth = (delta) => {
+      const target = this.shiftMonth(S.month, delta);
+      if (target < S.firstMonth || target > nowKey) return;
+      this.setState({ month: target, selectedTx: null }, () => this.ensureMonth(target));
+    };
+
+    return {
+      accent,
+      monthLabel: this.monthLabel(S.month),
+      prevMonth: () => goMonth(-1), nextMonth: () => goMonth(1),
+      prevColor: canPrev ? ink : '#D0CBBE', nextColor: canNext ? ink : '#D0CBBE',
+
+      tabHome: S.tab === 'home', tabBudget: S.tab === 'budget', tabInvest: S.tab === 'invest',
+      goHome: () => this.setState({ tab: 'home' }),
+      goBudget: () => this.setState({ tab: 'budget' }),
+      goInvest: () => this.setState({ tab: 'invest' }),
+      homeColor: S.tab === 'home' ? ink : sub, budgetColor: S.tab === 'budget' ? ink : sub, investColor: S.tab === 'invest' ? ink : sub,
+      homeDot: S.tab === 'home' ? accent : 'transparent',
+      budgetDot: S.tab === 'budget' ? accent : 'transparent',
+      investDot: S.tab === 'invest' ? accent : 'transparent',
+
+      netStr: this.fmt(net), netColor: net >= 0 ? '#7FD6AC' : '#F2988A',
+      incomeStr: this.fmt(income), expenseStr: this.fmt(expense),
+      expenseShort: this.fmtShort(expense),
+
+      hasExpenses: expense > 0,
+      chartIsDonut: chartStyle === 'donut', chartIsBars: chartStyle === 'bars',
+      segs, legend,
+
+      hasTx: sorted.length > 0, noTx: sorted.length === 0,
+      txGroups: groups,
+
+      budgetRows,
+      budgetDraft: S.budgetDraft,
+      onBudgetDraft: e => this.setState({ budgetDraft: e.target.value }),
+      ecName: S.ecName, onEcName: e => this.setState({ ecName: e.target.value }),
+      ecPalette: this.PALETTE.map(p => ({
+        color: p, ring: S.ecColor === p ? ink : 'transparent',
+        onPick: () => this.setState({ ecColor: p })
+      })),
+      toggleEcInvest: () => this.setState({ ecInvest: !S.ecInvest }),
+      ecInvBg: S.ecInvest ? accent : '#D8D3C6', ecInvKnob: S.ecInvest ? '19px' : '3px',
+      ecNote: S.ecNote,
+      saveCategory: () => {
+        const id = S.editingBudget;
+        const name = (S.ecName || '').trim();
+        if (!name) { this.setState({ ecNote: 'Name cannot be empty.' }); return; }
+        const cats = this.state.cats.map(c => c.id === id ? Object.assign({}, c, { name, color: S.ecColor, invest: S.ecInvest }) : c);
+        const v = parseFloat(S.budgetDraft);
+        const budgets = Object.assign({}, this.state.budgets);
+        if (v > 0) budgets[id] = v; else delete budgets[id];
+        this.setState({ cats, budgets, editingBudget: null, budgetDraft: '', ecNote: '' }, () => this.save());
+      },
+      deleteCategory: () => {
+        const id = S.editingBudget;
+        if (!S.deleteArmed) {
+          const used = this.state.tx.filter(t => t.catId === id).length;
+          this.setState({ deleteArmed: true, ecNote: 'Tap Delete again to confirm.' + (used ? ' ' + used + ' transaction' + (used === 1 ? '' : 's') + ' will become Uncategorised.' : '') });
+          return;
+        }
+        const cats = this.state.cats.filter(c => c.id !== id);
+        const tx = this.state.tx.map(t => t.catId === id ? Object.assign({}, t, { catId: null }) : t);
+        const recurring = this.state.recurring.map(r => r.catId === id ? Object.assign({}, r, { catId: null }) : r);
+        const budgets = Object.assign({}, this.state.budgets);
+        delete budgets[id];
+        const fCat = this.state.fCat === id ? null : this.state.fCat;
+        this.setState({ cats, tx, recurring, budgets, fCat, editingBudget: null, budgetDraft: '', ecNote: '' }, () => this.save());
+      },
+
+      investMonthStr: this.fmt(investMonth), investAllStr: this.fmt(investAll),
+      keptStr: this.fmt(net + investMonth),
+      hasInvestTx: investList.length > 0, noInvestTx: investList.length === 0,
+      investItems: investList,
+
+      addOpen: S.addOpen,
+      openAdd: () => this.setState({ addOpen: true, formError: '', fDate: this.dateForMonth(), selectedTx: null }),
+      closeAdd: () => this.setState({ addOpen: false, newCatOpen: false }),
+      stopProp: e => e.stopPropagation(),
+      setExpense: () => this.setState({ fType: 'expense' }),
+      setIncome: () => this.setState({ fType: 'income' }),
+      fIsExpense: isExp,
+      expSegBg: isExp ? ink : 'transparent', expSegFg: isExp ? '#F7F5F0' : '#6E6A60',
+      incSegBg: !isExp ? ink : 'transparent', incSegFg: !isExp ? '#F7F5F0' : '#6E6A60',
+      fAmount: S.fAmount, onAmount: e => this.setState({ fAmount: e.target.value }),
+      fNote: S.fNote, onNote: e => this.setState({ fNote: e.target.value }),
+      notePlaceholder: isExp ? 'e.g. Groceries at Checkers' : 'e.g. Salary, freelance job',
+      fDate: S.fDate, onDate: e => this.setState({ fDate: e.target.value }),
+      catChips,
+      newCatOpen: S.newCatOpen,
+      toggleNewCat: () => this.setState({ newCatOpen: !S.newCatOpen }),
+      ncName: S.ncName, onNcName: e => this.setState({ ncName: e.target.value }),
+      paletteChips,
+      toggleNcInvest: () => this.setState({ ncInvest: !S.ncInvest }),
+      ncInvBg: S.ncInvest ? accent : '#D8D3C6', ncInvKnob: S.ncInvest ? '19px' : '3px',
+      addCategory: () => {
+        const name = S.ncName.trim();
+        if (!name) return;
+        const cat = { id: this.uid(), name, color: S.ncColor, invest: S.ncInvest };
+        this.setState({ cats: this.state.cats.concat([cat]), fCat: cat.id, newCatOpen: false, ncName: '', ncInvest: false }, () => this.save());
+      },
+      toggleRecurring: () => this.setState({ fRecurring: !S.fRecurring }),
+      recBg: S.fRecurring ? accent : '#D8D3C6', recKnob: S.fRecurring ? '21px' : '3px',
+      formError: S.formError,
+      saveLabel: isExp ? 'Save expense' : 'Save income',
+      submit: () => this.submitForm(fCat)
+    };
+  }
+
+  dateForMonth() {
+    // default add-date: today if viewing current month, else 1st of viewed month
+    const S = this.state;
+    if (S.month === this.nowKey()) return this.todayISO();
+    return S.month + '-01';
+  }
+
+  submitForm(fCat) {
+    const S = this.state;
+    const amount = parseFloat(S.fAmount);
+    if (!(amount > 0)) { this.setState({ formError: 'Enter an amount greater than zero.' }); return; }
+    if (!S.fDate) { this.setState({ formError: 'Pick a date.' }); return; }
+    const isExp = S.fType === 'expense';
+    const tx = {
+      id: this.uid(), type: S.fType, amount,
+      note: S.fNote.trim() || (isExp ? 'Expense' : 'Income'),
+      catId: isExp ? fCat : null, date: S.fDate
+    };
+    let recurring = this.state.recurring;
+    if (S.fRecurring) {
+      const r = { id: this.uid(), type: tx.type, amount, note: tx.note, catId: tx.catId, day: Number(S.fDate.slice(8, 10)), start: S.fDate.slice(0, 7) };
+      recurring = recurring.concat([r]);
+      tx.recurringId = r.id;
+    }
+    this.setState({
+      tx: this.state.tx.concat([tx]), recurring,
+      addOpen: false, month: S.fDate.slice(0, 7) <= this.nowKey() && S.fDate.slice(0, 7) >= this.state.firstMonth ? S.fDate.slice(0, 7) : S.month,
+      fAmount: '', fNote: '', fRecurring: false, formError: '', newCatOpen: false
+    }, () => this.save());
+  }
+
+  componentDidMount() {
+    this.ensureMonth(this.state.month);
+  }
+}
+</script>
+</body>
+</html>

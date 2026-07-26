@@ -1,0 +1,17 @@
+---
+import '../styles/global.css';
+import AppShell from '../components/AppShell';
+---
+
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+		<meta name="generator" content={Astro.generator} />
+		<title>Ledger</title>
+	</head>
+	<body>
+		<AppShell client:load />
+	</body>
+</html>
