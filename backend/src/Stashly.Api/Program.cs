@@ -65,5 +65,6 @@ app.MapCategoryEndpoints();
 app.MapMonthEndpoints();
 app.MapTransactionEndpoints();
 app.MapRecurringRuleEndpoints();
+app.MapRecurringItemEndpoints();
 
 app.Run();
