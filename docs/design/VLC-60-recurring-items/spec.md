@@ -101,7 +101,7 @@ Single-select chip row, shown on **Manual** and **Debit orders** tabs only (Inco
 
 - Chips reuse the CategoryChipPicker chip style (20px radius, dot + name, active = `ink` fill). First chip "All" (default, active).
 - Only categories that have at least one item in the current tab are shown (avoids dead chips). Horizontally scrollable, no wrap, 8px gap, chip height 44px touch area (visual 34px, padded hit area).
-- Filter is per tab and resets to "All" when switching tabs? **No: one filter value shared across Manual and Debit** so "Groceries" stays when switching. If the shared category has no items in the other tab, show the filtered-empty state there.
+- **One filter value is shared across Manual and Debit** so "Groceries" stays when switching. If the shared category has no items in the other tab, show the filtered-empty state there.
 - Active filter summary: "Filtered: Groceries · 2 items · R 900".
 - Filter is client-side (data is small). "No category" items: chip "Uncategorised" appears only if such items exist.
 - Filter is not persisted across reloads.
