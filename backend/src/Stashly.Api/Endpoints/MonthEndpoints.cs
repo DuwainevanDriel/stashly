@@ -65,10 +65,9 @@ public static class MonthEndpoints
 
             var budgets = await db.Budgets.Where(b => b.UserId == userId).ToDictionaryAsync(b => b.CategoryId, b => b.Amount);
 
-            var spentByCategory = monthTx
-                .Where(t => t.Type == TransactionType.Expense && t.CategoryId.HasValue)
-                .GroupBy(t => t.CategoryId!.Value)
-                .ToDictionary(g => g.Key, g => g.Sum(t => t.Amount));
+            // Budgets compare against the month's recurring expense items (manual payments + debit orders).
+            var recurringItems = await db.RecurringRules.Where(r => r.UserId == userId).ToListAsync();
+            var spentByCategory = RecurringItemService.SpentByCategory(recurringItems, monthKey);
 
             var aggregate = aggregationService.Summarize(monthTx, categories);
             var investSummary = investmentService.Calculate(aggregate.Net, monthTx, allInvestTx, categories);

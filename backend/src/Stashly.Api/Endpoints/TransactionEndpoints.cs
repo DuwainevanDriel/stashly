@@ -43,6 +43,7 @@ public static class TransactionEndpoints
                     Id = Guid.NewGuid(),
                     UserId = userId,
                     Type = type,
+                    Kind = isExpense ? RecurringKind.DebitOrder : RecurringKind.Income,
                     Amount = request.Amount,
                     Note = note,
                     CategoryId = categoryId,

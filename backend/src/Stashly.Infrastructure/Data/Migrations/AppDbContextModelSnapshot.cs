@@ -195,6 +195,23 @@ namespace Stashly.Infrastructure.Data.Migrations
                     b.ToTable("Categories");
                 });
 
+            modelBuilder.Entity("Stashly.Core.Entities.RecurringItemPayment", b =>
+                {
+                    b.Property<Guid>("RecurringRuleId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Month")
+                        .HasMaxLength(7)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("PaidAtUtc")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("RecurringRuleId", "Month");
+
+                    b.ToTable("RecurringItemPayments");
+                });
+
             modelBuilder.Entity("Stashly.Core.Entities.RecurringRule", b =>
                 {
                     b.Property<Guid>("Id")
@@ -209,6 +226,9 @@ namespace Stashly.Infrastructure.Data.Migrations
                         .HasColumnType("TEXT");
 
                     b.Property<int>("Day")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Kind")
                         .HasColumnType("INTEGER");
 
                     b.Property<string>("Note")
@@ -438,6 +458,15 @@ namespace Stashly.Infrastructure.Data.Migrations
                     b.HasOne("Stashly.Infrastructure.Identity.AppUser", null)
                         .WithMany()
                         .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Stashly.Core.Entities.RecurringItemPayment", b =>
+                {
+                    b.HasOne("Stashly.Core.Entities.RecurringRule", null)
+                        .WithMany()
+                        .HasForeignKey("RecurringRuleId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
