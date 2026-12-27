@@ -82,7 +82,7 @@ Month: Overview items are not month-grouped and the Overview header has **no mon
 - Manual rows: checkbox then name and sub-line. No category dot (category shown as text in the sub-line, with a 8px colour dot before it).
 - Name 14/600, single line ellipsis. Sub-line 11.5px: "Housing · Not paid" or "Health · Paid". Income sub-line: the "what it is for" text ("For: school fees"). Use `mutedStrong` for sub-line text (see §8).
 - Right: amount in FONT_MONO 14/600. Income is `success` with "+" prefix. Expenses `ink`, no sign.
-- Tap on row body (not checkbox) opens the Edit sheet. Whole row is a button with min height 56px.
+- **Structure (no nested interactives):** the row is a non-interactive container (`<li>`, min height 56px) holding two sibling controls: (1) the checkbox (Manual rows only, 44×44 target), and (2) a separate row-body `<button>` (name, sub-line, amount) that fills the remaining width and opens the Edit sheet. The checkbox is never a descendant of the button, and the container has no click handler or role. Debit/Income rows have only the row-body button. The button's accessible name includes name, amount and, for Manual rows, status, e.g. "Edit Rent, R 8,500, Not paid".
 - Rows keep a stable order (alphabetical by description). Ticking does not move the row.
 
 **Paid vs unpaid (never colour alone):**
@@ -199,7 +199,7 @@ No new tokens. Progress bar and checkbox use existing `accentColor`, `border`, `
 - **Contrast gap:** token `muted` (#8B867A) on white is ~3.5:1 and fails AA for 11.5px text. All new small text (sub-lines, summary, hints) uses `mutedStrong` (#6E6A60, ~5.4:1 on white). `success` #1B7A53 on white ~5.4:1 passes. Existing `muted` uses elsewhere are out of scope but recommended for a follow-up.
 - Paid/unpaid is conveyed by icon + the text "Paid"/"Not paid", not colour.
 - Touch targets ≥ 44×44: checkbox, rows (56px tall), filter chips (hit area 44px), segmented segments (min 44px), sheet close, delete, FAB.
-- Focus order: header → hero (not focusable) → segmented control → filter chips → rows (checkbox then row button, per row) → FAB → tab bar. Sheet: focus moves to sheet title on open, trapped, returns to the triggering row on close. Esc closes.
+- Focus order: header → hero (not focusable) → segmented control → filter chips → rows (checkbox, then row-body edit button, per row; two separate tab stops on Manual rows) → FAB → tab bar. Sheet: focus moves to sheet title on open, trapped, returns to the triggering row-body button on close. Esc closes.
 - Segmented control: `role=tablist/tab` for Overview (list panel is `tabpanel`); `role=radiogroup` for sheet kind selector.
 - Filter chips: `role=radiogroup`, `aria-checked`. Filter result count announced via `aria-live=polite` ("2 manual payments in Groceries").
 - Every input has a visible `<label>`; amount input has currency in label ("Amount in rand"). Errors linked with `aria-describedby`.
@@ -212,6 +212,7 @@ No new tokens. Progress bar and checkbox use existing `accentColor`, `border`, `
 - [ ] Segmented control with Manual / Debit orders / Income and unfiltered counts; Manual is default.
 - [ ] Hero shows Left each month (Income − Manual − Debit), plus Income, Manual, Debit orders tiles; negative result shows "Short each month" in danger colour.
 - [ ] Each tab shows a summary line with total; Manual shows "x of y paid · R z still to pay" and a progress bar.
+- [ ] Row container is non-interactive; the Manual checkbox and the row-body edit button are siblings (no interactive element nested in another), each its own tab stop, both ≥ 44px.
 - [ ] Manual rows have a 44px checkbox; tapping toggles the paid flag for the current month optimistically, reverts with the specified toast on failure; row order does not change on toggle.
 - [ ] Paid state is shown via filled checkbox + "Paid" text; unpaid via empty box + "Not paid" text.
 - [ ] Paid flags are per calendar month; a new month shows all unpaid.
