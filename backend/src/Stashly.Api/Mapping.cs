@@ -22,6 +22,25 @@ public static class Mapping
         _ => throw new ArgumentOutOfRangeException(nameof(type)),
     };
 
+    public static bool TryParseKind(string? value, out RecurringKind kind)
+    {
+        switch (value?.Trim().ToLowerInvariant())
+        {
+            case "manualpayment": kind = RecurringKind.ManualPayment; return true;
+            case "debitorder": kind = RecurringKind.DebitOrder; return true;
+            case "income": kind = RecurringKind.Income; return true;
+            default: kind = default; return false;
+        }
+    }
+
+    public static string ToWireString(this RecurringKind kind) => kind switch
+    {
+        RecurringKind.ManualPayment => "manualPayment",
+        RecurringKind.DebitOrder => "debitOrder",
+        RecurringKind.Income => "income",
+        _ => throw new ArgumentOutOfRangeException(nameof(kind)),
+    };
+
     public static string ToWireString(this BudgetStatus status) => status switch
     {
         BudgetStatus.NoBudget => "noBudget",

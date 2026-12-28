@@ -11,6 +11,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
     public DbSet<Transaction> Transactions => Set<Transaction>();
     public DbSet<RecurringRule> RecurringRules => Set<RecurringRule>();
     public DbSet<Budget> Budgets => Set<Budget>();
+    public DbSet<RecurringItemPayment> RecurringItemPayments => Set<RecurringItemPayment>();
     public DbSet<SeededMonth> SeededMonths => Set<SeededMonth>();
 
     protected override void OnModelCreating(ModelBuilder builder)
@@ -69,6 +70,17 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
             b.HasOne<AppUser>()
                 .WithMany()
                 .HasForeignKey(r => r.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        builder.Entity<RecurringItemPayment>(b =>
+        {
+            b.HasKey(x => new { x.RecurringRuleId, x.Month });
+            b.Property(x => x.Month).HasMaxLength(7);
+
+            b.HasOne<RecurringRule>()
+                .WithMany()
+                .HasForeignKey(x => x.RecurringRuleId)
                 .OnDelete(DeleteBehavior.Cascade);
         });
 
